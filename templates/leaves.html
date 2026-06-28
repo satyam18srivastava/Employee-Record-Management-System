@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Leave Management — Employee Record Management System{% endblock %}
+{% block page_title %}Leave Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="glass-card p-4">
+      <h6 class="fw-bold mb-3"><i class="fas fa-paper-plane me-2 text-primary"></i>Apply Leave</h6>
+      <form method="POST" action="{{ url_for('apply_leave') }}">
+        <div class="mb-3">
+          <label class="form-label fw-medium">Employee</label>
+          <select name="employee_id" class="form-select" required>
+            <option value="">Select Employee</option>
+            {% for emp in employees %}<option value="{{ emp['id'] }}">{{ emp['name'] }} ({{ emp['employee_id'] }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Leave Type</label>
+          <select name="leave_type" class="form-select">
+            <option>Casual Leave</option>
+            <option>Sick Leave</option>
+            <option>Earned Leave</option>
+            <option>Maternity Leave</option>
+            <option>Paternity Leave</option>
+            <option>Emergency Leave</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">From Date</label>
+          <input type="date" name="start_date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">To Date</label>
+          <input type="date" name="end_date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Reason</label>
+          <textarea name="reason" class="form-control" rows="3" placeholder="Reason for leave..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-send me-1"></i>Submit Request</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-8">
+    <div class="glass-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fas fa-inbox me-2 text-warning"></i>Leave Requests</h6>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('leaves') }}" class="btn btn-outline-secondary btn-sm {% if not status_filter %}active{% endif %}">All</a>
+          <a href="{{ url_for('leaves', status='Pending') }}" class="btn btn-outline-warning btn-sm {% if status_filter=='Pending' %}active{% endif %}">Pending</a>
+          <a href="{{ url_for('leaves', status='Approved') }}" class="btn btn-outline-success btn-sm {% if status_filter=='Approved' %}active{% endif %}">Approved</a>
+          <a href="{{ url_for('leaves', status='Rejected') }}" class="btn btn-outline-danger btn-sm {% if status_filter=='Rejected' %}active{% endif %}">Rejected</a>
+        </div>
+      </div>
+      {% if records %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td>
+                <div class="fw-semibold small">{{ r['name'] }}</div>
+                <div class="text-muted" style="font-size:11px">{{ r['department'] or '' }}</div>
+              </td>
+              <td class="small">{{ r['leave_type'] }}</td>
+              <td class="small">{{ r['start_date'] }}</td>
+              <td class="small">{{ r['end_date'] }}</td>
+              <td><span class="status-badge status-{{ r['status']|lower }}">{{ r['status'] }}</span></td>
+              <td>
+                {% if r['status']=='Pending' %}
+                <form method="POST" action="{{ url_for('update_leave', id=r['id']) }}" class="d-flex gap-1">
+                  <input type="hidden" name="status" value="Approved">
+                  <button type="submit" class="btn btn-icon-sm btn-view" title="Approve"><i class="fas fa-check"></i></button>
+                </form>
+                <form method="POST" action="{{ url_for('update_leave', id=r['id']) }}" class="d-flex gap-1 mt-1">
+                  <input type="hidden" name="status" value="Rejected">
+                  <button type="submit" class="btn btn-icon-sm btn-del" title="Reject"><i class="fas fa-times"></i></button>
+                </form>
+                {% else %}
+                <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-4"><i class="fas fa-umbrella-beach fa-3x text-muted mb-3"></i><p class="text-muted">No leave requests found</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

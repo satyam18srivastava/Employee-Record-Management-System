@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ emp['name'] }} — Employee Record Management System{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="glass-card p-4 text-center profile-card">
+      <div class="profile-photo-wrap mb-3">
+        {% if emp['photo'] %}
+        <img src="{{ url_for('static', filename='uploads/' ~ emp['photo']) }}" class="profile-photo" alt="{{ emp['name'] }}">
+        {% else %}
+        <div class="profile-avatar">{{ (emp['name'] or 'E')[0]|upper }}</div>
+        {% endif %}
+        <span class="profile-status-dot status-{{ emp['status']|lower }}"></span>
+      </div>
+      <h5 class="fw-bold mb-1">{{ emp['name'] }}</h5>
+      <p class="text-muted small mb-1">{{ emp['designation'] or 'Employee' }}</p>
+      <span class="badge-dept mb-3 d-inline-block">{{ emp['department'] or 'N/A' }}</span>
+      <div class="profile-meta">
+        <div class="meta-item"><i class="fas fa-id-badge text-primary"></i><span>{{ emp['employee_id'] }}</span></div>
+        <div class="meta-item"><i class="fas fa-envelope text-info"></i><span>{{ emp['email'] or 'N/A' }}</span></div>
+        <div class="meta-item"><i class="fas fa-phone text-success"></i><span>{{ emp['phone'] or 'N/A' }}</span></div>
+        <div class="meta-item"><i class="fas fa-map-marker-alt text-danger"></i><span>{{ emp['address'] or 'N/A' }}</span></div>
+        <div class="meta-item"><i class="fas fa-calendar text-warning"></i><span>Joined {{ emp['joining_date'] or 'N/A' }}</span></div>
+      </div>
+      <div class="stars mt-3">
+        {% for i in range(1,6) %}
+        <i class="fas fa-star fa-lg {% if i <= (emp['performance_rating']|int) %}text-warning{% else %}text-muted{% endif %}"></i>
+        {% endfor %}
+        <div class="text-muted small mt-1">Performance Rating</div>
+      </div>
+      <div class="d-flex gap-2 mt-3 justify-content-center">
+        <a href="{{ url_for('edit_employee', id=emp['id']) }}" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete({{ emp['id'] }}, '{{ emp['name'] }}')"><i class="fas fa-trash me-1"></i>Delete</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-8">
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="mini-stat">
+          <div class="mini-stat-icon text-success"><i class="fas fa-money-bill"></i></div>
+          <div class="mini-stat-val">₹{{ "{:,.0f}".format(emp['salary']|float) }}</div>
+          <div class="mini-stat-label">Monthly Salary</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="mini-stat">
+          <div class="mini-stat-icon text-info"><i class="fas fa-calendar-check"></i></div>
+          <div class="mini-stat-val">{{ emp['attendance'] or '0' }}%</div>
+          <div class="mini-stat-label">Attendance</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="mini-stat">
+          <div class="mini-stat-icon text-warning"><i class="fas fa-umbrella-beach"></i></div>
+          <div class="mini-stat-val">{{ emp['leave_balance'] or '0' }}</div>
+          <div class="mini-stat-label">Leave Balance</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="mini-stat">
+          <div class="mini-stat-icon text-primary"><i class="fas fa-user"></i></div>
+          <div class="mini-stat-val">{{ emp['gender'] or 'N/A' }}</div>
+          <div class="mini-stat-label">Gender / Age {{ emp['age'] or '' }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if emp['notes'] %}
+    <div class="glass-card p-3 mb-3">
+      <h6 class="fw-semibold mb-2"><i class="fas fa-sticky-note me-2 text-warning"></i>Notes</h6>
+      <p class="text-muted mb-0">{{ emp['notes'] }}</p>
+    </div>
+    {% endif %}
+
+    <div class="glass-card p-3 mb-3">
+      <h6 class="fw-semibold mb-3"><i class="fas fa-calendar-alt me-2 text-info"></i>Recent Attendance</h6>
+      {% if attendance %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead><tr><th>Date</th><th>Status</th><th>Check In</th><th>Check Out</th></tr></thead>
+          <tbody>
+            {% for a in attendance %}
+            <tr>
+              <td class="small">{{ a['date'] }}</td>
+              <td><span class="status-badge status-{{ a['status']|lower }}">{{ a['status'] }}</span></td>
+              <td class="small">{{ a['check_in'] or '—' }}</td>
+              <td class="small">{{ a['check_out'] or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state py-3"><i class="fas fa-calendar text-muted"></i><p class="text-muted small mt-2">No attendance records</p></div>
+      {% endif %}
+    </div>
+
+    <div class="glass-card p-3">
+      <h6 class="fw-semibold mb-3"><i class="fas fa-umbrella-beach me-2 text-warning"></i>Leave History</h6>
+      {% if leaves %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for l in leaves %}
+            <tr>
+              <td class="small">{{ l['leave_type'] }}</td>
+              <td class="small">{{ l['start_date'] }}</td>
+              <td class="small">{{ l['end_date'] }}</td>
+              <td class="small text-muted">{{ l['reason'] or '—' }}</td>
+              <td><span class="status-badge status-{{ l['status']|lower }}">{{ l['status'] }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state py-3"><i class="fas fa-umbrella-beach text-muted"></i><p class="text-muted small mt-2">No leave requests</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(id, name){
+  document.getElementById('deleteEmpName').textContent = name;
+  document.getElementById('deleteForm').action = '/delete/' + id;
+  new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}

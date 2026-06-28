@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Employees — Employee Record Management System{% endblock %}
+{% block page_title %}Employee Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0">All Employees</h5>
+    <small class="text-muted">{{ total_records }} record(s) found</small>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('add_employee') }}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Employee</a>
+    <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#importModal">
+      <i class="fas fa-file-import me-1"></i>Import CSV
+    </button>
+    <a href="{{ url_for('export_csv') }}" class="btn btn-outline-info"><i class="fas fa-file-export me-1"></i>Export CSV</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="glass-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-sm-4 col-lg-4">
+      <input type="text" name="search" class="form-control" placeholder="&#xF002; Search name, email, ID..." value="{{ search }}" style="font-family:'Inter','Font Awesome 6 Free'">
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <select name="department" class="form-select">
+        <option value="">All Departments</option>
+        {% for d in departments %}<option value="{{ d['department'] }}" {% if dept==d['department'] %}selected{% endif %}>{{ d['department'] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <select name="status" class="form-select">
+        <option value="">All Status</option>
+        <option value="Active" {% if status=='Active' %}selected{% endif %}>Active</option>
+        <option value="Inactive" {% if status=='Inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <select name="sort" class="form-select">
+        <option value="id" {% if sort=='id' %}selected{% endif %}>Sort: ID</option>
+        <option value="name" {% if sort=='name' %}selected{% endif %}>Sort: Name</option>
+        <option value="department" {% if sort=='department' %}selected{% endif %}>Sort: Dept</option>
+        <option value="salary" {% if sort=='salary' %}selected{% endif %}>Sort: Salary</option>
+        <option value="joining_date" {% if sort=='joining_date' %}selected{% endif %}>Sort: Date</option>
+      </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <div class="d-flex gap-1">
+        <button type="submit" class="btn btn-primary flex-fill"><i class="fas fa-search me-1"></i>Search</button>
+        <a href="{{ url_for('view_employee') }}" class="btn btn-outline-secondary"><i class="fas fa-redo"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="glass-card p-0 overflow-hidden">
+  {% if employees %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 emp-table">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Salary</th>
+          <th>Joining</th>
+          <th>Status</th>
+          <th>Rating</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-3">
+              <div class="emp-avatar">
+                {% if emp['photo'] %}
+                <img src="{{ url_for('static', filename='uploads/' ~ emp['photo']) }}" alt="{{ emp['name'] }}">
+                {% else %}
+                {{ (emp['name'] or 'E')[0]|upper }}
+                {% endif %}
+              </div>
+              <div>
+                <div class="fw-semibold">{{ emp['name'] }}</div>
+                <div class="text-muted small">{{ emp['employee_id'] }} · {{ emp['email'] or 'N/A' }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge-dept">{{ emp['department'] or '—' }}</span></td>
+          <td class="text-muted small">{{ emp['designation'] or '—' }}</td>
+          <td class="fw-semibold">₹{{ "{:,.0f}".format(emp['salary']|float) }}</td>
+          <td class="text-muted small">{{ emp['joining_date'] or '—' }}</td>
+          <td><span class="status-badge status-{{ emp['status']|lower }}">{{ emp['status'] }}</span></td>
+          <td>
+            <div class="stars">
+              {% for i in range(1,6) %}
+              <i class="fas fa-star {% if i <= (emp['performance_rating']|int) %}text-warning{% else %}text-muted{% endif %}" style="font-size:11px"></i>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            <div class="d-flex gap-1 justify-content-center">
+              <a href="{{ url_for('employee_profile', id=emp['id']) }}" class="btn btn-icon-sm btn-view" title="View Profile"><i class="fas fa-eye"></i></a>
+              <a href="{{ url_for('edit_employee', id=emp['id']) }}" class="btn btn-icon-sm btn-edit" title="Edit"><i class="fas fa-edit"></i></a>
+              <button class="btn btn-icon-sm btn-del" title="Delete"
+                onclick="confirmDelete({{ emp['id'] }}, '{{ emp['name'] }}')">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <div class="d-flex justify-content-between align-items-center p-3 border-top">
+    <small class="text-muted">Page {{ page }} of {{ total_pages }} ({{ total_records }} records)</small>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page > 1 %}<li class="page-item"><a class="page-link" href="?page={{ page-1 }}&search={{ search }}&department={{ dept }}&status={{ status }}&sort={{ sort }}&order={{ order }}"><i class="fas fa-chevron-left"></i></a></li>{% endif %}
+        {% for p in range([1,page-2]|max, [total_pages+1,page+3]|min) %}
+        <li class="page-item {% if p==page %}active{% endif %}"><a class="page-link" href="?page={{ p }}&search={{ search }}&department={{ dept }}&status={{ status }}&sort={{ sort }}&order={{ order }}">{{ p }}</a></li>
+        {% endfor %}
+        {% if page < total_pages %}<li class="page-item"><a class="page-link" href="?page={{ page+1 }}&search={{ search }}&department={{ dept }}&status={{ status }}&sort={{ sort }}&order={{ order }}"><i class="fas fa-chevron-right"></i></a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state p-5">
+    <i class="fas fa-users fa-3x mb-3 text-muted"></i>
+    <h5 class="text-muted">No employees found</h5>
+    <p class="text-muted">Try adjusting your search or <a href="{{ url_for('add_employee') }}">add a new employee</a>.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="fas fa-file-import me-2 text-success"></i>Import Employees from CSV</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">CSV must have headers: <code>Employee ID, Name, Email, Gender, Age, Department, Designation, Salary, Phone, Address, Joining Date, Status</code></p>
+        <form method="POST" action="{{ url_for('import_csv') }}" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Select CSV File</label>
+            <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+          </div>
+          <button type="submit" class="btn btn-success w-100"><i class="fas fa-upload me-1"></i>Import</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(id, name){
+  document.getElementById('deleteEmpName').textContent = name;
+  document.getElementById('deleteForm').action = '/delete/' + id;
+  new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}

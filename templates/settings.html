@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Settings — Employee Record Management System{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+  <div class="col-12 col-lg-7">
+    <div class="glass-card p-4 mb-4">
+      <h6 class="fw-bold mb-4"><i class="fas fa-user-cog me-2 text-primary"></i>Account Settings</h6>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label fw-medium">Username</label>
+          <input type="text" class="form-control" value="{{ user['username'] }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Full Name</label>
+          <input type="text" name="full_name" class="form-control" value="{{ user['full_name'] }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Role</label>
+          <input type="text" class="form-control" value="{{ user['role']|title }}" disabled>
+        </div>
+        <hr>
+        <h6 class="fw-semibold mb-3 text-muted">Change Password</h6>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Current Password</label>
+          <input type="password" name="old_password" class="form-control" placeholder="Leave blank to keep current">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">New Password</label>
+          <input type="password" name="new_password" class="form-control" placeholder="Leave blank to keep current">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Changes</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="glass-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="fas fa-database me-2 text-warning"></i>Database Management</h6>
+      <p class="text-muted small mb-3">Download a full backup of the database or restore from a previous backup.</p>
+      <a href="{{ url_for('backup') }}" class="btn btn-outline-warning w-100 mb-3">
+        <i class="fas fa-download me-1"></i>Download Backup
+      </a>
+      <hr>
+      <h6 class="fw-semibold mb-2 text-muted">Restore Database</h6>
+      <form method="POST" action="{{ url_for('restore') }}" enctype="multipart/form-data">
+        <div class="mb-3">
+          <input type="file" name="db_file" class="form-control" accept=".db" required>
+        </div>
+        <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('This will overwrite your current database. Are you sure?')">
+          <i class="fas fa-upload me-1"></i>Restore from Backup
+        </button>
+      </form>
+    </div>
+    <div class="glass-card p-4">
+      <h6 class="fw-bold mb-3"><i class="fas fa-palette me-2 text-info"></i>Appearance</h6>
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="fw-medium">Dark Mode</span>
+        <button class="btn btn-outline-secondary btn-sm" id="darkModeToggle2">
+          <i class="fas fa-moon me-1"></i>Toggle
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('darkModeToggle2').addEventListener('click', () => {
+  document.documentElement.setAttribute('data-theme',
+    document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  localStorage.setItem('theme', document.documentElement.getAttribute('data-theme'));
+});
+</script>
+{% endblock %}

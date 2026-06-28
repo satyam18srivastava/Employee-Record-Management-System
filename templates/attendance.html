@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Attendance — Employee Record Management System{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="glass-card p-4">
+      <h6 class="fw-bold mb-3"><i class="fas fa-calendar-plus me-2 text-success"></i>Mark Attendance</h6>
+      <form method="POST" action="{{ url_for('mark_attendance') }}">
+        <div class="mb-3">
+          <label class="form-label fw-medium">Employee</label>
+          <select name="employee_id" class="form-select" required>
+            <option value="">Select Employee</option>
+            {% for emp in employees %}<option value="{{ emp['id'] }}">{{ emp['name'] }} ({{ emp['employee_id'] }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Date</label>
+          <input type="date" name="date" class="form-control" value="{{ date_filter }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-medium">Status</label>
+          <select name="status" class="form-select">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+            <option value="Half Day">Half Day</option>
+            <option value="Leave">On Leave</option>
+            <option value="WFH">Work From Home</option>
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-medium">Check In</label>
+            <input type="time" name="check_in" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-medium">Check Out</label>
+            <input type="time" name="check_out" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success w-100"><i class="fas fa-check me-1"></i>Mark Attendance</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-8">
+    <div class="glass-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fas fa-list-check me-2 text-primary"></i>Attendance for {{ date_filter }}</h6>
+        <form method="GET" class="d-flex gap-2">
+          <input type="date" name="date" class="form-control form-control-sm" value="{{ date_filter }}">
+          <button type="submit" class="btn btn-primary btn-sm">View</button>
+        </form>
+      </div>
+      {% if records %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Employee</th><th>Dept</th><th>Status</th><th>Check In</th><th>Check Out</th></tr></thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td>
+                <div class="fw-semibold small">{{ r['name'] }}</div>
+                <div class="text-muted" style="font-size:11px">{{ r['employee_id'] }}</div>
+              </td>
+              <td><span class="badge-dept">{{ r['department'] or 'N/A' }}</span></td>
+              <td><span class="status-badge status-{{ r['status']|lower|replace(' ','-') }}">{{ r['status'] }}</span></td>
+              <td class="small">{{ r['check_in'] or '—' }}</td>
+              <td class="small">{{ r['check_out'] or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-4"><i class="fas fa-calendar-times fa-3x text-muted mb-3"></i><p class="text-muted">No attendance marked for this date</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

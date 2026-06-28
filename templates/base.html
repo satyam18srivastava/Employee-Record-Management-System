@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HR Management System{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Loading Spinner -->
+<div id="page-loader"><div class="spinner-ring"></div></div>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fas fa-building"></i></div>
+    <div class="brand-text">
+      <span class="brand-name">ERMS</span>
+      <span class="brand-sub">Record Management</span>
+    </div>
+  </div>
+  <div class="sidebar-menu">
+    <div class="menu-label">MAIN MENU</div>
+    <a href="{{ url_for('dashboard') }}" class="menu-item {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <i class="fas fa-th-large"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('view_employee') }}" class="menu-item {% if request.endpoint in ['view_employee','add_employee','edit_employee','employee_profile'] %}active{% endif %}">
+      <i class="fas fa-users"></i><span>Employees</span>
+    </a>
+    <a href="{{ url_for('attendance') }}" class="menu-item {% if request.endpoint=='attendance' %}active{% endif %}">
+      <i class="fas fa-calendar-check"></i><span>Attendance</span>
+    </a>
+    <a href="{{ url_for('leaves') }}" class="menu-item {% if request.endpoint=='leaves' %}active{% endif %}">
+      <i class="fas fa-umbrella-beach"></i><span>Leave Management</span>
+    </a>
+    <a href="{{ url_for('payroll') }}" class="menu-item {% if request.endpoint=='payroll' %}active{% endif %}">
+      <i class="fas fa-money-bill-wave"></i><span>Payroll</span>
+    </a>
+    <div class="menu-label mt-3">SYSTEM</div>
+    <a href="{{ url_for('settings') }}" class="menu-item {% if request.endpoint=='settings' %}active{% endif %}">
+      <i class="fas fa-cog"></i><span>Settings</span>
+    </a>
+    <a href="{{ url_for('backup') }}" class="menu-item">
+      <i class="fas fa-database"></i><span>Backup DB</span>
+    </a>
+    <a href="{{ url_for('logout') }}" class="menu-item text-danger-soft">
+      <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-content" id="main-content">
+
+  <!-- Top Navbar -->
+  <nav class="top-navbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn-sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="breadcrumb-area">
+        <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn-icon" id="darkModeToggle" title="Toggle Dark Mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <div class="nav-divider"></div>
+      <div class="user-menu dropdown">
+        <button class="user-btn dropdown-toggle" data-bs-toggle="dropdown">
+          <div class="user-avatar">{{ session.full_name[0]|upper if session.full_name else 'A' }}</div>
+          <div class="user-info d-none d-md-block">
+            <span class="user-name">{{ session.full_name or 'Admin' }}</span>
+            <span class="user-role">{{ session.role|title or 'Admin' }}</span>
+          </div>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('settings') }}"><i class="fas fa-user-cog me-2"></i>Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="flash-container" id="flashContainer">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="toast-notification toast-{{ cat }}" role="alert">
+          <i class="fas {% if cat=='success' %}fa-check-circle{% elif cat=='danger' %}fa-times-circle{% elif cat=='warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+          <span>{{ msg }}</span>
+          <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Page Content -->
+  <div class="content-area">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="fas fa-exclamation-triangle text-danger me-2"></i>Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Are you sure you want to delete <strong id="deleteEmpName">this employee</strong>? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteForm" method="POST" style="display:inline">
+          <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

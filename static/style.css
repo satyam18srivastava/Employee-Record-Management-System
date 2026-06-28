@@ -1,0 +1,84 @@
+body{
+font-family:Arial;
+background:linear-gradient(to right,#74ebd5,#9face6);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.box{
+.box{
+background:white;
+padding:30px;
+border-radius:15px;
+width:90%;
+max-width:1000px;
+text-align:center;
+box-shadow:0 0 15px gray;
+}
+}
+
+input{
+width:100%;
+padding:8px;
+margin:8px 0;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#ff4b5c;
+border:none;
+color:white;
+font-size:16px;
+border-radius:5px;
+cursor:pointer;
+}
+
+a{
+color:#007BFF;
+text-decoration:none;
+font-weight:bold;
+}
+
+a:hover{
+text-decoration:underline;
+}
+.emp-table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+font-size:14px;
+}
+
+.emp-table th{
+background:#4a90e2;
+color:white;
+padding:10px;
+}
+
+.emp-table td{
+padding:8px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+.emp-table tr:nth-child(even){
+background:#f2f2f2;
+}
+
+.emp-table tr:hover{
+background:#dfefff;
+}
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+text-align:center;
+}

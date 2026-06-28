@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Edit Employee — Employee Record Management System{% endblock %}
+{% block page_title %}Edit Employee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-10">
+    <div class="glass-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0"><i class="fas fa-user-edit me-2 text-warning"></i>Edit Employee — {{ employee['name'] }}</h5>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('employee_profile', id=employee['id']) }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-eye me-1"></i>Profile</a>
+          <a href="{{ url_for('view_employee') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+        </div>
+      </div>
+      <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="existing_photo" value="{{ employee['photo'] or '' }}">
+        <div class="row g-3">
+          <div class="col-12 text-center mb-2">
+            <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+              <div class="photo-preview" id="photoPreview">
+                {% if employee['photo'] %}
+                <img src="{{ url_for('static', filename='uploads/' ~ employee['photo']) }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+                {% else %}
+                <div class="emp-avatar-lg">{{ (employee['name'] or 'E')[0]|upper }}</div>
+                {% endif %}
+              </div>
+              <input type="file" id="photoInput" name="photo" accept="image/*" hidden onchange="previewPhoto(this)">
+            </div>
+            <small class="text-muted">Click to change photo</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Employee ID</label>
+            <input type="text" name="employee_id" class="form-control" value="{{ employee['employee_id'] or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" required value="{{ employee['name'] or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ employee['email'] or '' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-medium">Gender</label>
+            <select name="gender" class="form-select">
+              <option value="Male" {% if employee['gender']=='Male' %}selected{% endif %}>Male</option>
+              <option value="Female" {% if employee['gender']=='Female' %}selected{% endif %}>Female</option>
+              <option value="Other" {% if employee['gender']=='Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-medium">Age</label>
+            <input type="number" name="age" class="form-control" min="18" max="65" value="{{ employee['age'] or 25 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Department</label>
+            <input type="text" name="department" class="form-control" value="{{ employee['department'] or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Designation</label>
+            <input type="text" name="designation" class="form-control" value="{{ employee['designation'] or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Salary (₹)</label>
+            <input type="number" name="salary" class="form-control" value="{{ employee['salary'] or 0 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ employee['phone'] or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-medium">Address</label>
+            <textarea name="address" class="form-control" rows="2">{{ employee['address'] or '' }}</textarea>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-medium">Joining Date</label>
+            <input type="date" name="joining_date" class="form-control" value="{{ employee['joining_date'] or '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-medium">Status</label>
+            <select name="status" class="form-select">
+              <option value="Active" {% if employee['status']=='Active' %}selected{% endif %}>Active</option>
+              <option value="Inactive" {% if employee['status']=='Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-medium">Leave Balance</label>
+            <input type="text" name="leave_balance" class="form-control" value="{{ employee['leave_balance'] or '12' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Attendance %</label>
+            <input type="text" name="attendance" class="form-control" value="{{ employee['attendance'] or '0' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Performance Rating (1–5)</label>
+            <input type="range" name="performance_rating" class="form-range" min="1" max="5" value="{{ employee['performance_rating'] or 3 }}" oninput="document.getElementById('ratingVal').textContent=this.value">
+            <small class="text-muted">Rating: <strong id="ratingVal">{{ employee['performance_rating'] or 3 }}</strong>/5</small>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-medium">Notes</label>
+            <textarea name="notes" class="form-control" rows="2">{{ employee['notes'] or '' }}</textarea>
+          </div>
+          <div class="col-12 d-flex gap-2 pt-2">
+            <button type="submit" class="btn btn-warning px-4"><i class="fas fa-save me-1"></i>Update Employee</button>
+            <a href="{{ url_for('view_employee') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewPhoto(input){
+  if(input.files && input.files[0]){
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('photoPreview').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}
